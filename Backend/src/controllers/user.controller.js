@@ -3,6 +3,15 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "strict",
+    maxAge: 24 * 60 * 60 * 1000
+};
+
 const registerUser = async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -89,12 +98,7 @@ const loginUser = async (req, res) => {
             { expiresIn: "1d" }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
-            maxAge: 24 * 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
 
         return res.status(200).json({
             success: true,
@@ -120,8 +124,8 @@ const loginUser = async (req, res) => {
 const logoutUser = (req, res) => {
     res.clearCookie("token", {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict"
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "strict"
     });
 
     return res.status(200).json({
