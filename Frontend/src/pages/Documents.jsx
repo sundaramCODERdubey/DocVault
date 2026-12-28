@@ -7,7 +7,9 @@ import {
   Download,
   Trash2,
   Search,
-  FolderOpen
+  FolderOpen,
+  Grid3X3,
+  List,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
@@ -19,6 +21,7 @@ function Documents() {
   const [fileType, setFileType] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState("grid");
 
   const fetchDocuments = async () => {
     try {
@@ -42,7 +45,7 @@ function Documents() {
     try {
       setError("");
       const response = await api.get("/documents/search", {
-        params: { title: searchTerm }
+        params: { title: searchTerm },
       });
       setDocuments(response.data.documents || []);
     } catch (error) {
@@ -56,8 +59,8 @@ function Documents() {
       const response = await api.get("/documents/filter", {
         params: {
           category: category || undefined,
-          fileType: fileType || undefined
-        }
+          fileType: fileType || undefined,
+        },
       });
       setDocuments(response.data.documents || []);
     } catch (error) {
@@ -237,66 +240,114 @@ function Documents() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-          {documents.map((doc) => (
-            <div
-              key={doc._id}
-              className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition"
-            >
-              <div className="flex justify-between items-start">
-                <div className="bg-blue-50 p-3 rounded-xl">
-                  {doc.fileType === "PDF" ? (
-                    <FileText className="text-red-600" size={28} />
-                  ) : (
-                    <FileImage className="text-green-600" size={28} />
-                  )}
-                </div>
-
-                <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">
-                  {doc.fileType}
-                </span>
-              </div>
-
-              <h3 className="text-lg font-bold text-slate-900 mt-5 break-words">
-                {doc.title}
-              </h3>
-
-              <p className="text-sm text-slate-500 mt-2">
-                Category: {doc.category}
-              </p>
-
-              <p className="text-sm text-slate-400 mt-2 break-all">
-                {doc.fileName}
-              </p>
-
-              <div className="grid grid-cols-2 gap-2 mt-6">
+        {documents.length > 0 && (
+          <>
+            <div className="flex justify-end mt-8">
+              <div className="flex bg-white border border-slate-200 rounded-lg p-1 gap-1">
                 <button
-                  onClick={() => handlePreview(doc._id)}
-                  className="flex items-center justify-center gap-2 bg-blue-700 text-white py-2 rounded-lg hover:bg-blue-800"
+                  onClick={() => setViewMode("grid")}
+                  className={`p-2 rounded-md ${
+                    viewMode === "grid"
+                      ? "bg-blue-100 text-blue-700"
+                      : "text-slate-500 hover:bg-slate-100"
+                  }`}
+                  title="Grid View"
                 >
-                  <Eye size={17} />
-                  Preview
+                  <Grid3X3 size={20} />
                 </button>
 
                 <button
-                  onClick={() => handleDownload(doc._id)}
-                  className="flex items-center justify-center gap-2 bg-green-700 text-white py-2 rounded-lg hover:bg-green-800"
+                  onClick={() => setViewMode("list")}
+                  className={`p-2 rounded-md ${
+                    viewMode === "list"
+                      ? "bg-blue-100 text-blue-700"
+                      : "text-slate-500 hover:bg-slate-100"
+                  }`}
+                  title="List View"
                 >
-                  <Download size={17} />
-                  Download
+                  <List size={20} />
                 </button>
               </div>
-
-              <button
-                onClick={() => handleDelete(doc._id)}
-                className="w-full flex items-center justify-center gap-2 border border-red-200 text-red-600 py-2 rounded-lg hover:bg-red-50 mt-3"
-              >
-                <Trash2 size={17} />
-                Delete Document
-              </button>
             </div>
-          ))}
-        </div>
+
+            <div
+              className={`mt-5 ${
+                viewMode === "grid"
+                  ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                  : "flex flex-col gap-4"
+              }`}
+            >
+              {documents.map((doc) => (
+                <div
+                  key={doc._id}
+                  className={`bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition ${
+                    viewMode === "list"
+                      ? "flex flex-col md:flex-row md:items-center md:justify-between gap-5"
+                      : ""
+                  }`}
+                >
+                  <div className={viewMode === "list" ? "flex items-center gap-4 flex-1 min-w-0" : ""}>
+                    <div className={`bg-blue-50 p-3 rounded-xl w-fit ${viewMode === "list" ? "shrink-0" : ""}`}>
+                      {doc.fileType === "PDF" ? (
+                        <FileText className="text-red-600" size={28} />
+                      ) : (
+                        <FileImage className="text-green-600" size={28} />
+                      )}
+                    </div>
+
+                    <div className={viewMode === "list" ? "min-w-0" : ""}>
+                      <h3 className="text-lg font-bold text-slate-900 mt-4 md:mt-0 break-words">
+                        {doc.title}
+                      </h3>
+
+                      <p className="text-sm text-slate-500 mt-2">
+                        Category: {doc.category}
+                      </p>
+
+                      <p className="text-sm text-slate-400 mt-2 break-all">
+                        {doc.fileName}
+                      </p>
+                    </div>
+
+                    <span className={`text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full ${viewMode === "list" ? "shrink-0" : "inline-block mt-3"}`}>
+                      {doc.fileType}
+                    </span>
+                  </div>
+
+                  <div className={viewMode === "list" ? "flex flex-wrap gap-2 md:shrink-0" : "mt-6"}>
+                    <div className={viewMode === "grid" ? "grid grid-cols-2 gap-2" : "contents"}>
+                      <button
+                        onClick={() => handlePreview(doc._id)}
+                        className="flex items-center justify-center gap-2 bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800"
+                      >
+                        <Eye size={17} />
+                        Preview
+                      </button>
+
+                      <button
+                        onClick={() => handleDownload(doc._id)}
+                        className="flex items-center justify-center gap-2 bg-green-700 text-white px-4 py-2 rounded-lg hover:bg-green-800"
+                      >
+                        <Download size={17} />
+                        Download
+                      </button>
+                    </div>
+
+                    <button
+                      onClick={() => handleDelete(doc._id)}
+                      className={`flex items-center justify-center gap-2 border border-red-200 text-red-600 px-4 py-2 rounded-lg hover:bg-red-50 ${
+                        viewMode === "grid" ? "w-full mt-3" : ""
+                      }`}
+                    >
+                      <Trash2 size={17} />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </main>
     </div>
   );
