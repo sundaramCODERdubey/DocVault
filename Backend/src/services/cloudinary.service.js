@@ -1,4 +1,3 @@
-
 const cloudinary = require("../config/cloudinary");
 
 const uploadToCloudinary = (fileBuffer, fileName, mimeType) => {
@@ -11,7 +10,7 @@ const uploadToCloudinary = (fileBuffer, fileName, mimeType) => {
                 folder: "docvault",
                 resource_type: resourceType,
                 type: "authenticated",
-                public_id: fileName
+                public_id: fileName.replace(/\.[^/.]+$/, "")
             },
             (error, result) => {
                 if (error) {
