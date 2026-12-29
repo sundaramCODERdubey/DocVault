@@ -35,6 +35,8 @@ const uploadDocument = async (req, res) => {
             req.file.mimetype
         );
 
+        console.log("Cloudinary Public ID:", result.public_id);
+
         const document = await Document.create({
             title,
             category,
