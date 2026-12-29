@@ -224,7 +224,7 @@ const previewDocument = async (req, res) => {
             type: "authenticated",
             sign_url: true,
             secure: true,
-            flags: "inline"
+       
         });
 
         return res.status(200).json({
