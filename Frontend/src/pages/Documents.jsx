@@ -11,10 +11,12 @@ import {
   Grid3X3,
   List,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 function Documents() {
+  const navigate = useNavigate();
+
   const [documents, setDocuments] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("");
@@ -75,13 +77,8 @@ function Documents() {
     fetchDocuments();
   };
 
-  const handlePreview = async (id) => {
-    try {
-      const response = await api.get(`/documents/${id}/preview`);
-      window.open(response.data.previewUrl, "_blank");
-    } catch (error) {
-      alert(error.response?.data?.message || "Preview failed.");
-    }
+  const handlePreview = (id) => {
+    navigate(`/documents/preview/${id}`);
   };
 
   const handleDownload = async (id) => {

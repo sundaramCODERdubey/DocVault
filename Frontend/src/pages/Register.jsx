@@ -31,7 +31,7 @@ function Register() {
         password
       });
 
-      navigate("/login");
+      navigate("/dashboard");
     } catch (error) {
       setError(
         error.response?.data?.message || "Registration failed. Please try again."
