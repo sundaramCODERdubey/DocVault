@@ -223,7 +223,8 @@ const previewDocument = async (req, res) => {
             resource_type: resourceType,
             type: "authenticated",
             sign_url: true,
-            secure: true
+            secure: true,
+            flags: "inline"
         });
 
         return res.status(200).json({
@@ -266,7 +267,7 @@ const downloadDocument = async (req, res) => {
             type: "authenticated",
             sign_url: true,
             secure: true,
-            attachment: true
+            flags: "attachment"
         });
 
         return res.status(200).json({
@@ -280,7 +281,7 @@ const downloadDocument = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Failed to generate download URL"
+            message: "Failed to generate document download URL"
         });
     }
 };
