@@ -87,7 +87,7 @@ function Documents() {
   const handleDownload = async (id) => {
     try {
       const response = await api.get(`/documents/${id}/download`);
-      window.open(response.data.downloadUrl, "_blank");
+      window.location.href = response.data.downloadUrl;
     } catch (error) {
       alert(error.response?.data?.message || "Download failed.");
     }
