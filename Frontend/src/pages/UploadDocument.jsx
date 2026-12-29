@@ -13,6 +13,7 @@ import api from "../services/api";
 function UploadDocument() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
+  const [customCategory, setCustomCategory] = useState("");
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -26,6 +27,18 @@ function UploadDocument() {
     setMessage("");
     setError("");
 
+    const finalCategory =
+      category === "Other" ? customCategory.trim() : category;
+
+    if (!finalCategory) {
+      setError(
+        category === "Other"
+          ? "Please enter a custom category."
+          : "Please select a document category."
+      );
+      return;
+    }
+
     if (!file) {
       setError("Please select a document.");
       return;
@@ -33,7 +46,7 @@ function UploadDocument() {
 
     const formData = new FormData();
     formData.append("title", title);
-    formData.append("category", category);
+    formData.append("category", finalCategory);
     formData.append("file", file);
 
     try {
@@ -45,6 +58,7 @@ function UploadDocument() {
 
       setTitle("");
       setCategory("");
+      setCustomCategory("");
       setFile(null);
 
       e.target.reset();
@@ -122,7 +136,10 @@ function UploadDocument() {
 
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  setCustomCategory("");
+                }}
                 required
                 className="w-full border border-slate-300 rounded-lg px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-blue-500"
               >
@@ -134,6 +151,39 @@ function UploadDocument() {
                 <option value="Other">Other</option>
               </select>
             </div>
+
+            {category === "Other" && (
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Enter Custom Category
+                </label>
+
+                <input
+                  type="text"
+                  list="category-suggestions"
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  placeholder="e.g. Property, Insurance, Medical"
+                  maxLength={40}
+                  required
+                  className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+                />
+
+                <datalist id="category-suggestions">
+                  <option value="Property" />
+                  <option value="Insurance" />
+                  <option value="Medical" />
+                  <option value="Vehicle" />
+                  <option value="Personal" />
+                  <option value="Travel" />
+                  <option value="Legal" />
+                </datalist>
+
+                <p className="text-sm text-slate-400 mt-2">
+                  Choose a suggestion or type your own category.
+                </p>
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">

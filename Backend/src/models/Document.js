@@ -12,13 +12,8 @@ const documentSchema = new mongoose.Schema(
         category: {
             type: String,
             required: true,
-            enum: [
-                "Identity",
-                "Education",
-                "Finance",
-                "Career",
-                "Other"
-            ]
+            trim: true,
+            maxlength: 40
         },
 
         fileName: {
