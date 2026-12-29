@@ -23,6 +23,7 @@ function Dashboard() {
     totalDocuments: 0,
     pdfDocuments: 0,
     imageDocuments: 0,
+    categoryStats: [],
   });
 
   const [darkMode, setDarkMode] = useState(false);
@@ -75,7 +76,7 @@ function Dashboard() {
     },
     {
       title: "Categories",
-      value: 5,
+      value: Array.isArray(stats.categoryStats) ? stats.categoryStats.length : 0,
       icon: FolderOpen,
       color: "text-orange-500",
       bg: "bg-orange-50 dark:bg-orange-900/30",

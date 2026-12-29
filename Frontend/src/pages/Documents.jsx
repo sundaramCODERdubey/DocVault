@@ -129,13 +129,6 @@ function Documents() {
             >
               Dashboard
             </Link>
-
-            <Link
-              to="/upload"
-              className="px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800"
-            >
-              Upload Document
-            </Link>
           </div>
         </div>
       </nav>
