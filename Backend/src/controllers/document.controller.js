@@ -36,6 +36,7 @@ const uploadDocument = async (req, res) => {
         );
 
         console.log("Cloudinary Public ID:", result.public_id);
+        console.log("Cloudinary Resource Type:", result.resource_type);
 
         const document = await Document.create({
             title,
@@ -45,6 +46,7 @@ const uploadDocument = async (req, res) => {
             mimeType: req.file.mimetype,
             fileSize: req.file.size,
             storageKey: result.public_id,
+            resourceType: result.resource_type,
             owner: req.user.id
         });
 
@@ -166,7 +168,8 @@ const deleteDocument = async (req, res) => {
         }
 
         const resourceType =
-            document.mimeType === "application/pdf" ? "raw" : "image";
+            document.resourceType ||
+            (document.mimeType === "application/pdf" ? "raw" : "image");
 
         const result = await cloudinary.uploader.destroy(
             document.storageKey,
@@ -217,14 +220,17 @@ const previewDocument = async (req, res) => {
         }
 
         const resourceType =
-            document.mimeType === "application/pdf" ? "raw" : "image";
+            document.resourceType ||
+            (document.mimeType === "application/pdf" ? "raw" : "image");
 
         const previewUrl = cloudinary.url(document.storageKey, {
             resource_type: resourceType,
             type: "authenticated",
             sign_url: true,
             secure: true,
-       
+            format: document.fileType === "PDF" && resourceType === "image"
+                ? "pdf"
+                : undefined
         });
 
         return res.status(200).json({
@@ -260,14 +266,18 @@ const downloadDocument = async (req, res) => {
         }
 
         const resourceType =
-            document.mimeType === "application/pdf" ? "raw" : "image";
+            document.resourceType ||
+            (document.mimeType === "application/pdf" ? "raw" : "image");
 
         const downloadUrl = cloudinary.url(document.storageKey, {
             resource_type: resourceType,
             type: "authenticated",
             sign_url: true,
             secure: true,
-            flags: "attachment"
+            flags: "attachment",
+            format: document.fileType === "PDF" && resourceType === "image"
+                ? "pdf"
+                : undefined
         });
 
         return res.status(200).json({

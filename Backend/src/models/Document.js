@@ -47,6 +47,12 @@ const documentSchema = new mongoose.Schema(
             required: true
         },
 
+        resourceType: {
+            type: String,
+            enum: ["raw", "image"],
+            required: false
+        },
+
         owner: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
